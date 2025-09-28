@@ -1,0 +1,288 @@
+-- Nome: Torre de Slap INSANO
+-- Descrição: Torre de Slap com efeitos insanos, partículas, sons e voos para trollar jogadores
+-- Tags: troll, slap, insano, delta
+-- Delta Executor
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local mouse = player:GetMouse()
+
+-- Função utilitária
+local function safeHumanoid(targetCharacter)
+	return targetCharacter and targetCharacter:FindFirstChildOfClass("Humanoid")
+end
+
+-- Criar GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "TorreSlapInsano"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player.PlayerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,180,0,380)
+frame.Position = UDim2.new(0.05,0,0.2,0)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = screenGui
+
+-- Título
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,30)
+title.BackgroundColor3 = Color3.fromRGB(40,40,40)
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.Text = "Torre de Slap INSANO"
+title.TextScaled = true
+title.Parent = frame
+
+-- Botão fechar
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0,30,0,30)
+closeBtn.Position = UDim2.new(1,-30,0,0)
+closeBtn.BackgroundColor3 = Color3.fromRGB(200,50,50)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.new(1,1,1)
+closeBtn.Parent = frame
+closeBtn.MouseButton1Click:Connect(function() frame.Visible = false end)
+
+-- Botão recolher/expandir
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Size = UDim2.new(0,30,0,30)
+toggleBtn.Position = UDim2.new(0,0,0,0)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(50,50,200)
+toggleBtn.Text = "-"
+toggleBtn.TextColor3 = Color3.new(1,1,1)
+toggleBtn.Parent = frame
+
+-- Barra de Pesquisa
+local searchBox = Instance.new("TextBox")
+searchBox.Size = UDim2.new(1,0,0,25)
+searchBox.Position = UDim2.new(0,0,0,30)
+searchBox.PlaceholderText = "Pesquisar slap..."
+searchBox.BackgroundColor3 = Color3.fromRGB(60,60,60)
+searchBox.TextColor3 = Color3.new(1,1,1)
+searchBox.Parent = frame
+
+-- Container dos botões
+local buttonsContainer = Instance.new("Frame")
+buttonsContainer.Size = UDim2.new(1,0,0,300)
+buttonsContainer.Position = UDim2.new(0,0,0,55)
+buttonsContainer.BackgroundTransparency = 1
+buttonsContainer.Parent = frame
+
+local uilist = Instance.new("UIListLayout")
+uilist.Padding = UDim.new(0,5)
+uilist.FillDirection = Enum.FillDirection.Vertical
+uilist.HorizontalAlignment = Enum.HorizontalAlignment.Center
+uilist.VerticalAlignment = Enum.VerticalAlignment.Top
+uilist.Parent = buttonsContainer
+
+-- Funções INSANAS dos botões
+local TorreSlapInsano = {}
+
+-- 1 Slap básico
+TorreSlapInsano["Slap"] = function()
+	mouse.Button1Down:Connect(function()
+		local target = mouse.Target
+		if target and target.Parent ~= character then
+			local hum = safeHumanoid(target.Parent)
+			if hum then hum:TakeDamage(10) end
+		end
+	end)
+end
+
+-- 2 Slap gigante explosivo
+TorreSlapInsano["GiantSlap"] = function()
+	mouse.Button1Down:Connect(function()
+		local target = mouse.Target
+		if target and target.Parent ~= character then
+			local hum = safeHumanoid(target.Parent)
+			if hum then hum:TakeDamage(50) end
+			local part = Instance.new("Part")
+			part.Size = Vector3.new(3,3,3)
+			part.Position = target.Position + Vector3.new(0,2,0)
+			part.Anchored = true
+			part.BrickColor = BrickColor.Random()
+			part.Parent = workspace
+			Debris:AddItem(part,2)
+			local emitter = Instance.new("ParticleEmitter")
+			emitter.Rate = 500
+			emitter.Lifetime = NumberRange.new(0.5,1)
+			emitter.Speed = NumberRange.new(15,30)
+			emitter.Parent = part
+		end
+	end)
+end
+
+-- 3 Slap voador
+TorreSlapInsano["FlyingSlap"] = function()
+	mouse.Button1Down:Connect(function()
+		local target = mouse.Target
+		if target and target.Parent ~= character then
+			local hrp = target.Parent:FindFirstChild("HumanoidRootPart")
+			if hrp then hrp.Velocity = Vector3.new(math.random(-50,50),100,math.random(-50,50)) end
+		end
+	end)
+end
+
+-- 4 Slap com som
+TorreSlapInsano["SlapSound"] = function()
+	mouse.Button1Down:Connect(function()
+		local sound = Instance.new("Sound")
+		sound.SoundId = "rbxassetid://142376088"
+		sound.Volume = 1
+		sound.PlaybackSpeed = math.random(80,120)/100
+		sound.Parent = workspace
+		sound:Play()
+		Debris:AddItem(sound,3)
+	end)
+end
+
+-- 5 Slap aleatório
+TorreSlapInsano["RandomSlap"] = function()
+	mouse.Button1Down:Connect(function()
+		local target = mouse.Target
+		local hum = target and safeHumanoid(target.Parent)
+		if hum and target.Parent ~= character then
+			hum:TakeDamage(math.random(5,50))
+		end
+	end)
+end
+
+-- 6 Slap Freeze
+TorreSlapInsano["FreezeSlap"] = function()
+	mouse.Button1Down:Connect(function()
+		local target = mouse.Target
+		local hum = target and safeHumanoid(target.Parent)
+		if hum and target.Parent ~= character then
+			hum.WalkSpeed = 0
+			hum.JumpPower = 0
+			delay(3,function()
+				hum.WalkSpeed = 16
+				hum.JumpPower = 50
+			end)
+		end
+	end)
+end
+
+-- 7 Slap partículas
+TorreSlapInsano["ParticleSlap"] = function()
+	mouse.Button1Down:Connect(function()
+		local target = mouse.Target
+		if target then
+			local part = Instance.new("Part")
+			part.Size = Vector3.new(1,1,1)
+			part.Position = target.Position
+			part.Anchored = true
+			part.Transparency = 1
+			local emitter = Instance.new("ParticleEmitter")
+			emitter.Rate = 500
+			emitter.Lifetime = NumberRange.new(0.5,1)
+			emitter.Speed = NumberRange.new(20,40)
+			emitter.Parent = part
+			part.Parent = workspace
+			Debris:AddItem(part,2)
+		end
+	end)
+end
+
+-- 8 Slap fake popup
+TorreSlapInsano["FakePopup"] = function()
+	mouse.Button1Down:Connect(function()
+		local gui = Instance.new("ScreenGui")
+		gui.Parent = player.PlayerGui
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.new(0.6,0,0.2,0)
+		label.Position = UDim2.new(0.2,0,0.4,0)
+		label.Text = "ERRO FATAL!"
+		label.TextScaled = true
+		label.BackgroundColor3 = Color3.fromRGB(200,0,0)
+		label.TextColor3 = Color3.new(1,1,1)
+		label.Parent = gui
+		Debris:AddItem(gui,3)
+	end)
+end
+
+-- 9 Slap câmera insana
+TorreSlapInsano["CameraShake"] = function()
+	mouse.Button1Down:Connect(function()
+		local cam = workspace.CurrentCamera
+		local orig = cam.CFrame
+		local t = 0
+		local duration = 1
+		RunService.RenderStepped:Connect(function(dt)
+			t = t + dt
+			if t < duration then
+				cam.CFrame = orig * CFrame.new(math.sin(t*100)*2,math.cos(t*100)*2,0)
+			else
+				cam.CFrame = orig
+			end
+		end)
+	end)
+end
+
+-- 10 Slap final caótico
+TorreSlapInsano["TrollSlap"] = function()
+	mouse.Button1Down:Connect(function()
+		local target = mouse.Target
+		if target and target.Parent ~= character then
+			local hum = safeHumanoid(target.Parent)
+			local hrp = target.Parent:FindFirstChild("HumanoidRootPart")
+			if hum and hrp then
+				hum:TakeDamage(30)
+				hrp.Velocity = Vector3.new(math.random(-100,100),150,math.random(-100,100))
+				local part = Instance.new("Part")
+				part.Size = Vector3.new(3,3,3)
+				part.Position = hrp.Position
+				part.Anchored = true
+				part.BrickColor = BrickColor.Random()
+				part.Parent = workspace
+				Debris:AddItem(part,2)
+				local emitter = Instance.new("ParticleEmitter")
+				emitter.Rate = 700
+				emitter.Lifetime = NumberRange.new(0.5,1)
+				emitter.Speed = NumberRange.new(25,50)
+				emitter.Parent = part
+			end
+		end
+	end)
+end
+
+-- Criar botões na GUI
+local btnRefs = {}
+for name,func in pairs(TorreSlapInsano) do
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0,160,0,30)
+	btn.BackgroundColor3 = Color3.fromRGB(50,50,50)
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.Text = name
+	btn.Parent = buttonsContainer
+	btn.MouseButton1Click:Connect(func)
+	table.insert(btnRefs, btn)
+end
+
+-- Filtro dos botões
+searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+    local text = string.lower(searchBox.Text)
+    for _, btn in ipairs(btnRefs) do
+        btn.Visible = text == "" or string.find(string.lower(btn.Text), text, 1, true)
+    end
+end)
+
+-- Recolher/expandir
+local expanded = true
+toggleBtn.MouseButton1Click:Connect(function()
+	expanded = not expanded
+	buttonsContainer.Visible = expanded
+	searchBox.Visible = expanded
+	toggleBtn.Text = expanded and "-" or "+"
+	if expanded then
+		frame.Size = UDim2.new(0,180,0,380)
+	else
+		frame.Size = UDim2.new(0,180,0,30)
+	end
+end)
